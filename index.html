@@ -13,54 +13,48 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-body { font-family: system-ui, -apple-system, sans-serif; background: #f5f5f5; display: flex; justify-content: center; overscroll-behavior: none; }
-#app { max-width: 480px; width: 100%; background: #fff; min-height: 100svh; position: relative; }
+body { font-family: system-ui, -apple-system, sans-serif; background: #111; display: flex; justify-content: center; overscroll-behavior: none; }
+#app { max-width: 480px; width: 100%; background: #fff; min-height: 100svh; }
 
-/* Topbar */
 .topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; padding-top: max(14px, env(safe-area-inset-top)); border-bottom: 0.5px solid #ddd; background: #fff; }
 .topbar h1 { font-size: 17px; font-weight: 500; color: #111; }
 .topbar-actions { display: flex; gap: 8px; }
 .icon-btn { background: none; border: none; cursor: pointer; color: #666; font-size: 22px; padding: 6px; display: flex; align-items: center; border-radius: 8px; min-width: 44px; min-height: 44px; justify-content: center; }
 .icon-btn:active { background: #f0f0f0; }
 
-/* Screens */
 #screen-scan { display: block; }
 #screen-result { display: none; }
 #screen-gallery { display: none; }
 
-/* Camera */
-.cam-area { position: relative; background: #111; width: 100%; overflow: hidden; }
-.cam-area { aspect-ratio: 3/4; max-height: 60svh; }
+.cam-area { position: relative; background: #111; width: 100%; overflow: hidden; aspect-ratio: 3/4; max-height: 62svh; }
 #video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.cam-hint { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.6); color: #fff; font-size: 13px; padding: 6px 16px; border-radius: 20px; white-space: nowrap; pointer-events: none; }
-.cam-corner { position: absolute; width: 24px; height: 24px; border-color: #fff; border-style: solid; opacity: 0.7; }
-.cam-corner.tl { top: 16px; left: 16px; border-width: 2px 0 0 2px; }
-.cam-corner.tr { top: 16px; right: 16px; border-width: 2px 2px 0 0; }
-.cam-corner.bl { bottom: 16px; left: 16px; border-width: 0 0 2px 2px; }
-.cam-corner.br { bottom: 16px; right: 16px; border-width: 0 2px 2px 0; }
+#overlay-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
 
-/* Controls */
+.cam-status { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; white-space: nowrap; transition: all 0.3s; }
+.cam-status.searching { background: rgba(0,0,0,0.55); color: #fff; }
+.cam-status.found { background: rgba(34,197,94,0.85); color: #fff; }
+.cam-status.loading { background: rgba(0,0,0,0.55); color: #aaa; }
+
 .cam-controls { display: flex; align-items: center; justify-content: space-around; padding: 20px 24px; background: #f8f8f8; border-bottom: 0.5px solid #ddd; }
-.shutter-btn { width: 72px; height: 72px; border-radius: 50%; border: 3px solid #bbb; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.1s; -webkit-tap-highlight-color: transparent; }
+.shutter-btn { width: 72px; height: 72px; border-radius: 50%; border: 3px solid #bbb; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.1s; }
 .shutter-btn:active { transform: scale(0.90); }
-.shutter-inner { width: 56px; height: 56px; border-radius: 50%; background: #111; transition: transform 0.1s; }
+.shutter-inner { width: 56px; height: 56px; border-radius: 50%; background: #111; }
+.shutter-btn.ready { border-color: #22c55e; }
+.shutter-btn.ready .shutter-inner { background: #22c55e; }
 .side-btn { width: 52px; height: 52px; border-radius: 50%; border: 0.5px solid #ddd; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #555; }
 .side-btn:active { background: #eee; }
 
-/* Filters */
 .filter-strip { display: flex; gap: 10px; padding: 12px 16px; overflow-x: auto; scrollbar-width: none; border-bottom: 0.5px solid #eee; }
 .filter-strip::-webkit-scrollbar { display: none; }
-.filter-chip { flex-shrink: 0; padding: 7px 16px; border-radius: 20px; border: 0.5px solid #ddd; background: #fff; font-size: 13px; color: #555; cursor: pointer; white-space: nowrap; transition: all 0.12s; min-height: 36px; display: flex; align-items: center; }
+.filter-chip { flex-shrink: 0; padding: 7px 16px; border-radius: 20px; border: 0.5px solid #ddd; background: #fff; font-size: 13px; color: #555; cursor: pointer; white-space: nowrap; min-height: 36px; display: flex; align-items: center; }
 .filter-chip.active { background: #111; color: #fff; border-color: #111; }
 
-/* Result */
 .back-row { display: flex; align-items: center; gap: 8px; padding: 13px 16px; border-bottom: 0.5px solid #eee; cursor: pointer; color: #555; font-size: 14px; min-height: 48px; }
 .back-row:active { background: #f5f5f5; }
 .result-area { padding: 14px; }
 .result-img-wrap { border-radius: 12px; overflow: hidden; border: 0.5px solid #ddd; background: #f0f0f0; margin-bottom: 14px; }
 #result-canvas { width: 100%; display: block; }
 
-/* Action buttons */
 .action-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .action-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; border-radius: 12px; border: 0.5px solid #ddd; background: #fff; cursor: pointer; font-size: 14px; font-weight: 500; color: #111; min-height: 52px; }
 .action-btn:active { background: #f0f0f0; }
@@ -68,7 +62,6 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f5f5f5; d
 .action-btn.primary { background: #111; color: #fff; border-color: #111; }
 .action-btn.primary:active { opacity: 0.85; }
 
-/* Gallery */
 .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; padding: 2px; }
 .gallery-thumb { aspect-ratio: 3/4; background: #eee; overflow: hidden; cursor: pointer; position: relative; }
 .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
@@ -77,13 +70,15 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f5f5f5; d
 .empty-gallery { padding: 56px 16px; text-align: center; color: #999; font-size: 14px; }
 .empty-gallery i { font-size: 44px; display: block; margin-bottom: 12px; opacity: 0.35; }
 
-/* Install banner */
 #install-banner { display: none; align-items: center; gap: 12px; padding: 12px 16px; background: #111; color: #fff; font-size: 13px; cursor: pointer; }
 #install-banner i { font-size: 20px; flex-shrink: 0; }
 #install-banner span { flex: 1; }
-#install-banner .dismiss { background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; padding: 4px; opacity: 0.7; }
+#install-banner .dismiss { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; padding: 4px; opacity: 0.7; }
 
-/* Toast */
+#cv-loading { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: #f8f8f8; border-bottom: 0.5px solid #eee; font-size: 13px; color: #888; }
+#cv-loading i { font-size: 18px; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
 .toast { position: fixed; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(60px); background: #111; color: #fff; padding: 11px 22px; border-radius: 22px; font-size: 13px; opacity: 0; transition: all 0.28s; pointer-events: none; white-space: nowrap; z-index: 99; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
@@ -91,11 +86,10 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f5f5f5; d
 <body>
 <div id="app">
 
-  <!-- Install banner -->
   <div id="install-banner">
     <i class="ti ti-download"></i>
     <span>Instalá escanerSad123 en tu celu</span>
-    <button class="dismiss" id="btn-dismiss-install" title="Cerrar">×</button>
+    <button class="dismiss" id="btn-dismiss-install">×</button>
   </div>
 
   <!-- PANTALLA CÁMARA -->
@@ -107,14 +101,15 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f5f5f5; d
         <button class="icon-btn" id="btn-gallery-open" title="Galería"><i class="ti ti-layout-grid"></i></button>
       </div>
     </div>
+
+    <div id="cv-loading"><i class="ti ti-loader"></i> Cargando detección de documentos...</div>
+
     <div class="cam-area">
       <video id="video" autoplay playsinline muted></video>
-      <div class="cam-corner tl"></div>
-      <div class="cam-corner tr"></div>
-      <div class="cam-corner bl"></div>
-      <div class="cam-corner br"></div>
-      <span class="cam-hint" id="cam-hint">Apuntá al documento</span>
+      <canvas id="overlay-canvas"></canvas>
+      <div class="cam-status loading" id="cam-status">Iniciando...</div>
     </div>
+
     <div class="filter-strip" id="live-filters">
       <button class="filter-chip active" data-filter="auto">Auto</button>
       <button class="filter-chip" data-filter="color">Color</button>
@@ -122,19 +117,18 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f5f5f5; d
       <button class="filter-chip" data-filter="gray">Gris</button>
       <button class="filter-chip" data-filter="flat">Plano</button>
     </div>
+
     <div class="cam-controls">
       <button class="side-btn" id="btn-import" title="Importar foto"><i class="ti ti-photo-up"></i></button>
       <button class="shutter-btn" id="btn-capture"><div class="shutter-inner"></div></button>
       <button class="side-btn" id="btn-flip-cam" title="Cambiar cámara"><i class="ti ti-camera-rotate"></i></button>
     </div>
-    <input type="file" id="file-input" accept="image/*" capture="environment" style="display:none">
+    <input type="file" id="file-input" accept="image/*" style="display:none">
   </div>
 
   <!-- PANTALLA RESULTADO -->
   <div id="screen-result">
-    <div class="back-row" id="btn-back-scan">
-      <i class="ti ti-arrow-left"></i> Volver
-    </div>
+    <div class="back-row" id="btn-back-scan"><i class="ti ti-arrow-left"></i> Volver</div>
     <div class="filter-strip" id="result-filters">
       <button class="filter-chip active" data-filter="auto">Auto</button>
       <button class="filter-chip" data-filter="color">Color</button>
@@ -143,9 +137,7 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f5f5f5; d
       <button class="filter-chip" data-filter="flat">Plano</button>
     </div>
     <div class="result-area">
-      <div class="result-img-wrap">
-        <canvas id="result-canvas"></canvas>
-      </div>
+      <div class="result-img-wrap"><canvas id="result-canvas"></canvas></div>
       <div class="action-grid">
         <button class="action-btn" id="btn-save"><i class="ti ti-device-floppy"></i> Guardar</button>
         <button class="action-btn primary" id="btn-share"><i class="ti ti-share"></i> Compartir</button>
@@ -167,45 +159,57 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f5f5f5; d
 </div>
 <div class="toast" id="toast"></div>
 
+<!-- OpenCV.js -->
+<script async src="https://cdn.jsdelivr.net/npm/opencv.js@1.2.1/opencv.js" onload="onOpenCvReady()" onerror="onOpenCvError()"></script>
+
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
+// ── State ──────────────────────────────────────────────────────────────────
 let stream = null;
 let facingMode = 'environment';
 let flashOn = false;
 let capturedImageData = null;
 let currentFilter = 'auto';
 let scans = [];
+let cvReady = false;
+let detectionLoop = null;
+let lastCorners = null; // detected quad corners
+let docFound = false;
+
 try { scans = JSON.parse(localStorage.getItem('escanerSad123_scans') || '[]'); } catch(e) {}
 
-const video = document.getElementById('video');
+const video       = document.getElementById('video');
+const overlayCanvas = document.getElementById('overlay-canvas');
+const overlayCtx  = overlayCanvas.getContext('2d');
 const resultCanvas = document.getElementById('result-canvas');
-const camHint = document.getElementById('cam-hint');
-const toastEl = document.getElementById('toast');
+const statusEl    = document.getElementById('cam-status');
+const cvLoadingEl = document.getElementById('cv-loading');
+const toastEl     = document.getElementById('toast');
+const shutterBtn  = document.getElementById('btn-capture');
 
+// ── Utils ──────────────────────────────────────────────────────────────────
 function saveScans() {
   try { localStorage.setItem('escanerSad123_scans', JSON.stringify(scans.slice(0, 60))); } catch(e) {}
 }
-
 function showToast(msg) {
   toastEl.textContent = msg;
   toastEl.classList.add('show');
   setTimeout(() => toastEl.classList.remove('show'), 2500);
 }
 
-// PWA install
+// ── PWA install ────────────────────────────────────────────────────────────
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault();
-  deferredPrompt = e;
+  e.preventDefault(); deferredPrompt = e;
   document.getElementById('install-banner').style.display = 'flex';
 });
 document.getElementById('install-banner').addEventListener('click', async () => {
   if (!deferredPrompt) return;
   deferredPrompt.prompt();
-  const { outcome } = await deferredPrompt.userChoice;
+  await deferredPrompt.userChoice;
   deferredPrompt = null;
   document.getElementById('install-banner').style.display = 'none';
 });
@@ -214,7 +218,21 @@ document.getElementById('btn-dismiss-install').addEventListener('click', e => {
   document.getElementById('install-banner').style.display = 'none';
 });
 
-// Camera
+// ── OpenCV ─────────────────────────────────────────────────────────────────
+function onOpenCvReady() {
+  cvReady = true;
+  cvLoadingEl.style.display = 'none';
+  statusEl.className = 'cam-status searching';
+  statusEl.textContent = 'Buscando documento...';
+  startDetectionLoop();
+}
+function onOpenCvError() {
+  cvLoadingEl.innerHTML = '<i class="ti ti-alert-triangle" style="font-size:18px;color:#f59e0b"></i> Detección no disponible — podés escanear igual';
+  statusEl.className = 'cam-status searching';
+  statusEl.textContent = 'Apuntá al documento';
+}
+
+// ── Camera ─────────────────────────────────────────────────────────────────
 async function startCamera() {
   try {
     if (stream) stream.getTracks().forEach(t => t.stop());
@@ -222,19 +240,25 @@ async function startCamera() {
       video: { facingMode, width: { ideal: 1920 }, height: { ideal: 2560 } }
     });
     video.srcObject = stream;
-    camHint.textContent = 'Apuntá al documento';
+    await new Promise(r => video.onloadedmetadata = r);
+    video.play();
+    resizeOverlay();
   } catch(e) {
-    camHint.textContent = 'Sin acceso a la cámara — usá el botón importar';
-    document.getElementById('btn-capture').style.opacity = '0.3';
-    document.getElementById('btn-capture').style.pointerEvents = 'none';
+    statusEl.textContent = 'Sin cámara — usá importar';
+    shutterBtn.style.opacity = '0.3';
+    shutterBtn.style.pointerEvents = 'none';
   }
+}
+
+function resizeOverlay() {
+  overlayCanvas.width  = video.videoWidth  || 640;
+  overlayCanvas.height = video.videoHeight || 480;
 }
 
 document.getElementById('btn-flip-cam').addEventListener('click', () => {
   facingMode = facingMode === 'environment' ? 'user' : 'environment';
   startCamera();
 });
-
 document.getElementById('btn-flash').addEventListener('click', () => {
   flashOn = !flashOn;
   document.getElementById('btn-flash').style.color = flashOn ? '#f5a623' : '';
@@ -246,7 +270,190 @@ document.getElementById('btn-flash').addEventListener('click', () => {
   }
 });
 
-// Filters
+// ── Document detection ─────────────────────────────────────────────────────
+function startDetectionLoop() {
+  if (detectionLoop) clearInterval(detectionLoop);
+  detectionLoop = setInterval(() => {
+    if (!cvReady || !stream || video.readyState < 2) return;
+    if (document.getElementById('screen-scan').style.display === 'none') return;
+    detectDocument();
+  }, 300);
+}
+
+function detectDocument() {
+  const w = video.videoWidth, h = video.videoHeight;
+  if (!w || !h) return;
+
+  // Grab frame
+  const tmpCanvas = document.createElement('canvas');
+  tmpCanvas.width = w; tmpCanvas.height = h;
+  const tmpCtx = tmpCanvas.getContext('2d');
+  tmpCtx.drawImage(video, 0, 0, w, h);
+
+  let src, gray, blurred, edges, contours, hierarchy;
+  try {
+    src       = cv.imread(tmpCanvas);
+    gray      = new cv.Mat();
+    blurred   = new cv.Mat();
+    edges     = new cv.Mat();
+    contours  = new cv.MatVector();
+    hierarchy = new cv.Mat();
+
+    cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
+    cv.GaussianBlur(gray, blurred, new cv.Size(5, 5), 0);
+    cv.Canny(blurred, edges, 50, 150);
+
+    // Dilate to close gaps
+    const kernel = cv.Mat.ones(3, 3, cv.CV_8U);
+    cv.dilate(edges, edges, kernel);
+    kernel.delete();
+
+    cv.findContours(edges, contours, hierarchy, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
+
+    let bestQuad = null;
+    let bestArea = 0;
+    const minArea = w * h * 0.08;
+
+    for (let i = 0; i < contours.size(); i++) {
+      const cnt = contours.get(i);
+      const area = cv.contourArea(cnt);
+      if (area < minArea) { cnt.delete(); continue; }
+
+      const peri = cv.arcLength(cnt, true);
+      const approx = new cv.Mat();
+      cv.approxPolyDP(cnt, approx, 0.02 * peri, true);
+
+      if (approx.rows === 4 && area > bestArea) {
+        bestArea = area;
+        bestQuad = [];
+        for (let j = 0; j < 4; j++) {
+          bestQuad.push({ x: approx.data32S[j*2], y: approx.data32S[j*2+1] });
+        }
+      }
+      approx.delete();
+      cnt.delete();
+    }
+
+    // Sort corners: TL, TR, BR, BL
+    if (bestQuad) {
+      bestQuad.sort((a, b) => a.y - b.y);
+      const top = bestQuad.slice(0,2).sort((a,b) => a.x - b.x);
+      const bot = bestQuad.slice(2,4).sort((a,b) => a.x - b.x);
+      lastCorners = [top[0], top[1], bot[1], bot[0]];
+      docFound = true;
+    } else {
+      lastCorners = null;
+      docFound = false;
+    }
+
+    drawOverlay(w, h);
+
+  } catch(e) {
+    // silent
+  } finally {
+    try { src?.delete(); gray?.delete(); blurred?.delete(); edges?.delete(); contours?.delete(); hierarchy?.delete(); } catch(e) {}
+  }
+}
+
+function drawOverlay(vidW, vidH) {
+  const cw = overlayCanvas.width  = vidW;
+  const ch = overlayCanvas.height = vidH;
+  overlayCtx.clearRect(0, 0, cw, ch);
+
+  if (lastCorners && docFound) {
+    // Semi-transparent fill
+    overlayCtx.beginPath();
+    overlayCtx.moveTo(lastCorners[0].x, lastCorners[0].y);
+    lastCorners.forEach((p,i) => { if(i>0) overlayCtx.lineTo(p.x, p.y); });
+    overlayCtx.closePath();
+    overlayCtx.fillStyle = 'rgba(34,197,94,0.15)';
+    overlayCtx.fill();
+
+    // Green border
+    overlayCtx.beginPath();
+    overlayCtx.moveTo(lastCorners[0].x, lastCorners[0].y);
+    lastCorners.forEach((p,i) => { if(i>0) overlayCtx.lineTo(p.x, p.y); });
+    overlayCtx.closePath();
+    overlayCtx.strokeStyle = '#22c55e';
+    overlayCtx.lineWidth = Math.max(3, cw * 0.005);
+    overlayCtx.stroke();
+
+    // Corner dots
+    lastCorners.forEach(p => {
+      overlayCtx.beginPath();
+      overlayCtx.arc(p.x, p.y, Math.max(8, cw*0.012), 0, Math.PI*2);
+      overlayCtx.fillStyle = '#22c55e';
+      overlayCtx.fill();
+    });
+
+    statusEl.className = 'cam-status found';
+    statusEl.textContent = '✓ Documento detectado';
+    shutterBtn.classList.add('ready');
+  } else {
+    // Guide corners (like CamScanner)
+    const margin = cw * 0.12;
+    const len = cw * 0.07;
+    const lw = Math.max(3, cw * 0.006);
+    const corners = [
+      {x: margin,    y: ch*0.12},
+      {x: cw-margin, y: ch*0.12},
+      {x: cw-margin, y: ch*0.88},
+      {x: margin,    y: ch*0.88}
+    ];
+    const dirs = [[1,1],[-1,1],[-1,-1],[1,-1]];
+    overlayCtx.strokeStyle = 'rgba(255,255,255,0.8)';
+    overlayCtx.lineWidth = lw;
+    overlayCtx.lineCap = 'round';
+    corners.forEach((c, i) => {
+      overlayCtx.beginPath();
+      overlayCtx.moveTo(c.x + dirs[i][0]*len, c.y);
+      overlayCtx.lineTo(c.x, c.y);
+      overlayCtx.lineTo(c.x, c.y + dirs[i][1]*len);
+      overlayCtx.stroke();
+    });
+
+    statusEl.className = 'cam-status searching';
+    statusEl.textContent = 'Buscando documento...';
+    shutterBtn.classList.remove('ready');
+  }
+}
+
+// ── Perspective correction ─────────────────────────────────────────────────
+function perspectiveCorrect(srcCanvas, corners) {
+  if (!cvReady || !corners) return srcCanvas;
+  try {
+    const src = cv.imread(srcCanvas);
+    const tl = corners[0], tr = corners[1], br = corners[2], bl = corners[3];
+
+    const widthA  = Math.hypot(br.x - bl.x, br.y - bl.y);
+    const widthB  = Math.hypot(tr.x - tl.x, tr.y - tl.y);
+    const maxW    = Math.round(Math.max(widthA, widthB));
+    const heightA = Math.hypot(tr.x - br.x, tr.y - br.y);
+    const heightB = Math.hypot(tl.x - bl.x, tl.y - bl.y);
+    const maxH    = Math.round(Math.max(heightA, heightB));
+
+    const srcPts = cv.matFromArray(4, 1, cv.CV_32FC2, [
+      tl.x, tl.y, tr.x, tr.y, br.x, br.y, bl.x, bl.y
+    ]);
+    const dstPts = cv.matFromArray(4, 1, cv.CV_32FC2, [
+      0, 0, maxW, 0, maxW, maxH, 0, maxH
+    ]);
+    const M   = cv.getPerspectiveTransform(srcPts, dstPts);
+    const dst = new cv.Mat();
+    cv.warpPerspective(src, dst, M, new cv.Size(maxW, maxH));
+
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = maxW; outCanvas.height = maxH;
+    cv.imshow(outCanvas, dst);
+
+    src.delete(); dst.delete(); M.delete(); srcPts.delete(); dstPts.delete();
+    return outCanvas;
+  } catch(e) {
+    return srcCanvas;
+  }
+}
+
+// ── Filters ────────────────────────────────────────────────────────────────
 function applyFilter(ctx, w, h, filter) {
   if (filter === 'flat') return;
   const imgData = ctx.getImageData(0, 0, w, h);
@@ -280,15 +487,20 @@ function applyFilter(ctx, w, h, filter) {
   ctx.putImageData(imgData, 0, 0);
 }
 
-function capture(imageEl) {
+// ── Capture ────────────────────────────────────────────────────────────────
+function capture(imageEl, corners) {
   const w = imageEl.videoWidth || imageEl.naturalWidth || imageEl.width;
   const h = imageEl.videoHeight || imageEl.naturalHeight || imageEl.height;
   const tmp = document.createElement('canvas');
   tmp.width = w; tmp.height = h;
   const ctx = tmp.getContext('2d');
   ctx.drawImage(imageEl, 0, 0, w, h);
-  applyFilter(ctx, w, h, currentFilter);
-  capturedImageData = tmp.toDataURL('image/jpeg', 0.93);
+
+  // Perspective correction if corners available
+  const corrected = corners ? perspectiveCorrect(tmp, corners) : tmp;
+
+  applyFilter(corrected.getContext('2d'), corrected.width, corrected.height, currentFilter);
+  capturedImageData = corrected.toDataURL('image/jpeg', 0.93);
   showResult(capturedImageData);
 }
 
@@ -299,15 +511,14 @@ function showResult(dataUrl) {
   img.onload = () => {
     resultCanvas.width = img.width;
     resultCanvas.height = img.height;
-    const ctx = resultCanvas.getContext('2d');
-    ctx.drawImage(img, 0, 0);
+    resultCanvas.getContext('2d').drawImage(img, 0, 0);
   };
   img.src = dataUrl;
 }
 
 document.getElementById('btn-capture').addEventListener('click', () => {
   if (!stream) return;
-  capture(video);
+  capture(video, lastCorners);
 });
 
 document.getElementById('btn-import').addEventListener('click', () => {
@@ -319,19 +530,69 @@ document.getElementById('file-input').addEventListener('change', e => {
   const reader = new FileReader();
   reader.onload = ev => {
     const img = new Image();
-    img.onload = () => capture(img);
+    img.onload = () => {
+      // Try to detect on the imported image too
+      const tmp = document.createElement('canvas');
+      tmp.width = img.width; tmp.height = img.height;
+      tmp.getContext('2d').drawImage(img, 0, 0);
+      if (cvReady) {
+        // Run single detection on imported image
+        detectOnCanvas(tmp, corners => capture(img, corners));
+      } else {
+        capture(img, null);
+      }
+    };
     img.src = ev.target.result;
   };
   reader.readAsDataURL(file);
   e.target.value = '';
 });
 
+function detectOnCanvas(canvas, callback) {
+  let src, gray, blurred, edges, contours, hierarchy;
+  try {
+    src = cv.imread(canvas);
+    gray = new cv.Mat(); blurred = new cv.Mat(); edges = new cv.Mat();
+    contours = new cv.MatVector(); hierarchy = new cv.Mat();
+    cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
+    cv.GaussianBlur(gray, blurred, new cv.Size(5,5), 0);
+    cv.Canny(blurred, edges, 50, 150);
+    const kernel = cv.Mat.ones(3,3,cv.CV_8U);
+    cv.dilate(edges, edges, kernel); kernel.delete();
+    cv.findContours(edges, contours, hierarchy, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
+    let bestQuad = null, bestArea = 0;
+    const minArea = canvas.width * canvas.height * 0.08;
+    for (let i = 0; i < contours.size(); i++) {
+      const cnt = contours.get(i);
+      const area = cv.contourArea(cnt);
+      if (area < minArea) { cnt.delete(); continue; }
+      const peri = cv.arcLength(cnt, true);
+      const approx = new cv.Mat();
+      cv.approxPolyDP(cnt, approx, 0.02*peri, true);
+      if (approx.rows === 4 && area > bestArea) {
+        bestArea = area; bestQuad = [];
+        for (let j = 0; j < 4; j++) bestQuad.push({x: approx.data32S[j*2], y: approx.data32S[j*2+1]});
+      }
+      approx.delete(); cnt.delete();
+    }
+    let corners = null;
+    if (bestQuad) {
+      bestQuad.sort((a,b) => a.y - b.y);
+      const top = bestQuad.slice(0,2).sort((a,b) => a.x - b.x);
+      const bot = bestQuad.slice(2,4).sort((a,b) => a.x - b.x);
+      corners = [top[0], top[1], bot[1], bot[0]];
+    }
+    callback(corners);
+  } catch(e) { callback(null); }
+  finally { try { src?.delete(); gray?.delete(); blurred?.delete(); edges?.delete(); contours?.delete(); hierarchy?.delete(); } catch(e) {} }
+}
+
 document.getElementById('btn-back-scan').addEventListener('click', () => {
   document.getElementById('screen-result').style.display = 'none';
   document.getElementById('screen-scan').style.display = 'block';
 });
 
-// Live filter chips
+// Filter chips
 document.querySelectorAll('#live-filters .filter-chip').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('#live-filters .filter-chip').forEach(b => b.classList.remove('active'));
@@ -339,8 +600,6 @@ document.querySelectorAll('#live-filters .filter-chip').forEach(btn => {
     currentFilter = btn.dataset.filter;
   });
 });
-
-// Result filter chips
 document.querySelectorAll('#result-filters .filter-chip').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('#result-filters .filter-chip').forEach(b => b.classList.remove('active'));
@@ -358,21 +617,15 @@ document.querySelectorAll('#result-filters .filter-chip').forEach(btn => {
   });
 });
 
-// Save
+// Actions
 document.getElementById('btn-save').addEventListener('click', () => {
   const dataUrl = resultCanvas.toDataURL('image/jpeg', 0.93);
   const id = Date.now();
-  const date = new Date().toLocaleDateString('es-AR');
-  scans.unshift({ id, dataUrl, date });
+  scans.unshift({ id, dataUrl, date: new Date().toLocaleDateString('es-AR') });
   saveScans();
-  const a = document.createElement('a');
-  a.href = dataUrl;
-  a.download = `escanerSad123_${id}.jpg`;
-  a.click();
-  showToast('✓ Guardado en galería y descargado');
+  const a = document.createElement('a'); a.href = dataUrl; a.download = `escanerSad123_${id}.jpg`; a.click();
+  showToast('✓ Guardado');
 });
-
-// Share
 document.getElementById('btn-share').addEventListener('click', async () => {
   const dataUrl = resultCanvas.toDataURL('image/jpeg', 0.93);
   try {
@@ -382,21 +635,16 @@ document.getElementById('btn-share').addEventListener('click', async () => {
       await navigator.share({ files: [file], title: 'Escaneo - escanerSad123' });
     } else {
       const a = document.createElement('a'); a.href = dataUrl; a.download = 'escaneo.jpg'; a.click();
-      showToast('Imagen descargada');
     }
   } catch(e) { if (e.name !== 'AbortError') showToast('No se pudo compartir'); }
 });
-
-// Copy
 document.getElementById('btn-copy-img').addEventListener('click', async () => {
   try {
     const blob = await (await fetch(resultCanvas.toDataURL('image/png'))).blob();
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    showToast('✓ Copiado al portapapeles');
-  } catch(e) { showToast('No se pudo copiar (probá Chrome)'); }
+    showToast('✓ Copiado');
+  } catch(e) { showToast('No se pudo copiar'); }
 });
-
-// PDF view
 document.getElementById('btn-pdf').addEventListener('click', () => {
   const dataUrl = resultCanvas.toDataURL('image/jpeg', 0.95);
   const win = window.open('', '_blank');
@@ -423,15 +671,13 @@ function renderGallery() {
     <div class="gallery-thumb" data-id="${s.id}">
       <img src="${s.dataUrl}" alt="Escaneo ${s.date}" loading="lazy">
       <div class="gallery-date">${s.date}</div>
-      <button class="del-btn" data-id="${s.id}" title="Eliminar"><i class="ti ti-x"></i></button>
+      <button class="del-btn" data-id="${s.id}"><i class="ti ti-x"></i></button>
     </div>`).join('') + '</div>';
-
   container.querySelectorAll('.del-btn').forEach(btn => {
     btn.addEventListener('click', e => {
       e.stopPropagation();
       scans = scans.filter(s => s.id !== parseInt(btn.dataset.id));
-      saveScans();
-      renderGallery();
+      saveScans(); renderGallery();
     });
   });
   container.querySelectorAll('.gallery-thumb').forEach(thumb => {
@@ -451,7 +697,6 @@ function renderGallery() {
     });
   });
 }
-
 document.getElementById('btn-gallery-open').addEventListener('click', () => {
   document.getElementById('screen-scan').style.display = 'none';
   document.getElementById('screen-gallery').style.display = 'block';
@@ -463,6 +708,8 @@ document.getElementById('btn-close-gallery').addEventListener('click', () => {
 });
 
 startCamera();
+startDetectionLoop();
 </script>
 </body>
 </html>
+
